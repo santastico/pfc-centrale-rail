@@ -1,0 +1,171 @@
+\resizebox{0.83\linewidth}{!}{%
+\begin{tikzpicture}[
+    >=Stealth,
+    line cap=round,
+    line join=round,
+    excl place/.style={
+        place,
+        minimum size=1.05cm,
+        draw=black!85,
+        line width=0.9pt,
+        fill=gray!10
+    },
+    shared place/.style={
+        place,
+        minimum size=1.05cm,
+        draw=red!75!black,
+        line width=1.6pt,
+        fill=red!14
+    },
+    petri trans/.style={
+        transition,
+        minimum width=2.6mm,
+        minimum height=9mm,
+        draw=black!85,
+        fill=black!85
+    },
+    petri arc/.style={
+        ->,
+        line width=0.85pt,
+        draw=black!85,
+        rounded corners=6pt
+    },
+    every token/.style={
+        fill=black!85,
+        minimum size=3.2mm
+    },
+    plabel/.style={
+        align=center,
+        font=\small,
+        inner sep=2pt
+    },
+    tlabel/.style={
+        font=\footnotesize,
+        text=black!80,
+        inner sep=2pt
+    },
+    flowhint/.style={
+        ->,
+        dashed,
+        line width=0.7pt,
+        draw=black!45
+    }
+]
+
+% ==============================================================================
+% Estações terminais (esquerda: Cidade S / T25; direita: Cidade B / TI10)
+% ==============================================================================
+\node[excl place, tokens=1] (p_t25) at (0, 0) {};
+\node[plabel, left=5pt of p_t25, align=right] {%
+    \textbf{\texttt{P\_T25}}\\
+    {\footnotesize\color{black!70}[\texttt{T\_est\_T25}]}\\
+    {\scriptsize\color{black!55}(Cidade S)}
+};
+
+\node[shared place] (p_ti10) at (10.8, 0) {};
+\node[plabel, right=5pt of p_ti10, align=left] {%
+    \textbf{\textcolor{red!75!black}{\texttt{P\_TI10}}}\\
+    {\footnotesize\color{black!70}[\texttt{T\_est\_TI10}]}\\
+    {\scriptsize\color{red!65!black}(Cidade B --}\\
+    {\scriptsize\color{red!65!black}transbordo)}
+};
+
+% ==============================================================================
+% Faixa superior: Ida (S -> B : T25 -> TI10)
+% ==============================================================================
+\node[petri trans]  (t1) at (1.6, 1.85) {};
+\node[shared place] (p_pa3_sb)  at (3.5, 1.85) {};
+\node[petri trans]  (t2) at (5.4, 1.85) {};
+\node[shared place] (p_corb_sb) at (7.3, 1.85) {};
+\node[petri trans]  (t3) at (9.2, 1.85) {};
+
+% Rótulos dos lugares (acima) e transições (abaixo) na faixa superior
+\node[plabel, above=4pt of p_pa3_sb] {%
+    \textbf{\textcolor{red!75!black}{\texttt{P\_PA3}}} {\scriptsize(S$\rightarrow$B)}\\
+    {\footnotesize\color{black!70}[\texttt{T\_tr\_PA3}]}
+};
+\node[plabel, above=4pt of p_corb_sb] {%
+    \textbf{\textcolor{red!75!black}{\texttt{P\_COR\_B}}} {\scriptsize(S$\rightarrow$B)}\\
+    {\footnotesize\color{black!70}[\texttt{T\_tr\_COR\_B}]}
+};
+
+\node[tlabel, below=2pt of t1] {$t_{R1}$};
+\node[tlabel, below=2pt of t2] {$t_{R2}$};
+\node[tlabel, below=2pt of t3] {$t_{R3}$};
+
+% ==============================================================================
+% Faixa inferior: Volta (B -> S : TI10 -> T25)
+% ==============================================================================
+\node[petri trans]  (t4) at (9.2, -1.85) {};
+\node[shared place] (p_corb_bs) at (7.3, -1.85) {};
+\node[petri trans]  (t5) at (5.4, -1.85) {};
+\node[shared place] (p_pa3_bs)  at (3.5, -1.85) {};
+\node[petri trans]  (t6) at (1.6, -1.85) {};
+
+% Rótulos dos lugares (abaixo) e transições (acima) na faixa inferior
+\node[plabel, below=4pt of p_pa3_bs] {%
+    \textbf{\textcolor{red!75!black}{\texttt{P\_PA3}}} {\scriptsize(B$\rightarrow$S)}\\
+    {\footnotesize\color{black!70}[\texttt{T\_tr\_PA3}]}
+};
+\node[plabel, below=4pt of p_corb_bs] {%
+    \textbf{\textcolor{red!75!black}{\texttt{P\_COR\_B}}} {\scriptsize(B$\rightarrow$S)}\\
+    {\footnotesize\color{black!70}[\texttt{T\_tr\_COR\_B}]}
+};
+
+\node[tlabel, above=2pt of t4] {$t_{R4}$};
+\node[tlabel, above=2pt of t5] {$t_{R5}$};
+\node[tlabel, above=2pt of t6] {$t_{R6}$};
+
+% ==============================================================================
+% Arcos orientados (ciclo fechado: Ida superior, Volta inferior)
+% ==============================================================================
+\draw[petri arc] (p_t25.north) |- (t1.west);
+\draw[petri arc] (t1.east) -- (p_pa3_sb.west);
+\draw[petri arc] (p_pa3_sb.east) -- (t2.west);
+\draw[petri arc] (t2.east) -- (p_corb_sb.west);
+\draw[petri arc] (p_corb_sb.east) -- (t3.west);
+\draw[petri arc] (t3.east) -| (p_ti10.north);
+
+\draw[petri arc] (p_ti10.south) |- (t4.east);
+\draw[petri arc] (t4.west) -- (p_corb_bs.east);
+\draw[petri arc] (p_corb_bs.west) -- (t5.east);
+\draw[petri arc] (t5.west) -- (p_pa3_bs.east);
+\draw[petri arc] (p_pa3_bs.west) -- (t6.east);
+\draw[petri arc] (t6.west) -| (p_t25.south);
+
+% ==============================================================================
+% Indicadores sutis de sentido (Ida / Volta) no interior do ciclo
+% ==============================================================================
+\draw[flowhint] (2.6,  0.22) -- (8.2,  0.22)
+    node[midway, above=1pt, font=\scriptsize, text=black!60]
+    {Sentido de Ida (\texttt{T25} $\rightarrow$ \texttt{TI10})};
+\draw[flowhint] (8.2, -0.22) -- (2.6, -0.22)
+    node[midway, below=1pt, font=\scriptsize, text=black!60]
+    {Sentido de Volta (\texttt{TI10} $\rightarrow$ \texttt{T25})};
+
+% ==============================================================================
+% Legenda compacta
+% ==============================================================================
+\begin{scope}[shift={(5.4, -3.95)}]
+    \node[excl place, minimum size=4.6mm] (lg_e) at (-7.9, 0) {};
+    \node[right=3pt of lg_e, font=\scriptsize, text=black!80] (lg_et) {Lugar exclusivo};
+
+    \node[shared place, minimum size=4.6mm, right=14pt of lg_et] (lg_s) {};
+    \node[right=3pt of lg_s, font=\scriptsize, text=red!75!black] (lg_st) {Lugar compartilhado};
+
+    \node[excl place, minimum size=4.6mm, every token/.style={fill=black!85, minimum size=1.8mm}, tokens=1, right=14pt of lg_st] (lg_m) {};
+    \node[right=3pt of lg_m, font=\scriptsize, text=black!80] (lg_mt) {Ficha inicial (1 trem)};
+
+    \node[petri trans, minimum width=1.6mm, minimum height=4.4mm, right=14pt of lg_mt] (lg_tr) {};
+    \node[right=3pt of lg_tr, font=\scriptsize, text=black!80] (lg_trt) {Transição};
+
+    \node[right=12pt of lg_trt, font=\scriptsize, text=black!70] (lg_tm) {[\texttt{T\_\dots}] Temporização parametrizada};
+
+    \begin{scope}[on background layer]
+        \node[draw=black!25, fill=gray!4, rounded corners=3pt, inner xsep=7pt, inner ysep=4pt,
+              fit=(lg_e) (lg_s) (lg_m) (lg_tr) (lg_tm)] {};
+    \end{scope}
+\end{scope}
+
+\end{tikzpicture}%
+}

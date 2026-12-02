@@ -1,0 +1,214 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{babel, petri, positioning, arrows.meta, fit, backgrounds}
+\geometry{a4paper, margin=2.5cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    % Instituição
+    {\Large UNIVERSIDADE FEDERAL DE MINAS GERAIS\par}
+    \vspace{0.2cm}
+    {\large ENGENHARIA DE CONTROLE E AUTOMAÇÃO\par}
+
+    \vspace{6cm}
+
+    % Título
+    {\Huge\bfseries Relatório Parcial 3\par}
+
+    \vspace{1cm}
+
+    % Informações
+    {\large
+    Aluno: Gabriel Santos Pereira
+
+    \vspace{0.5cm}
+
+    Professor Orientador: Carlos Andrey Maia
+
+    \vspace{0.5cm}
+
+    Professor Supervisor: Guilherme Espindola-Winck
+
+    \par}
+
+    \vfill
+
+    % Rodapé
+    {\large Belo Horizonte, Dezembro de 2026\par}
+
+\end{titlepage}
+\pagenumbering{gobble} % sem números
+
+\tableofcontents
+
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Atividades planejadas}
+
+Conforme o cronograma estabelecido na Proposta do Projeto Final de Curso e em continuidade direta ao mapeamento físico de entradas, saídas e rotas definido no Relatório Parcial~2, o mês de dezembro concentra-se na consolidação da modelagem formal em nível macro supervisório do problema das três cidades sobre a plataforma \textit{Centrale Rail}.
+
+O objetivo específico desta entrega é construir a representação dinâmica de cada uma das três linhas ferroviárias bidirecionais por meio de \textbf{Redes de Petri P-temporizadas separadas}, empregando um dicionário único de variáveis padrão e temporizações puramente parametrizadas. Deliberadamente, esta etapa não introduz ainda equações em Álgebra Tropical (\textit{Max-Plus}), valores numéricos de tempo nem políticas de arbitragem entre composições, de modo a isolar o comportamento nominal de cada linha e evidenciar, de maneira sistemática e visual, todos os recursos críticos compartilhados na malha.
+
+\section{Metodologia e dicionário de variáveis padrão}
+
+A modelagem do cenário das três cidades — \textbf{Cidade~A} (\texttt{TI06} e \texttt{TI07}), \textbf{Cidade~B} (\texttt{TI09} e \texttt{TI10}) e \textbf{Cidade~S} (\texttt{T25}) — foi conduzida segundo uma abordagem modular em nível supervisório, estruturada sobre quatro premissas metodológicas:
+
+\begin{enumerate}
+    \item \textbf{Modelagem separada por linha:} Cada linha operacional (Carga, Interurbana de Passageiros e Regional de Passageiros) é modelada por uma Rede de Petri independente, evitando o acoplamento prematuro em uma única rede monolítica e permitindo verificar primeiro a consistência do ciclo nominal de cada serviço.
+
+    \item \textbf{Ciclo bidirecional sem conflito estrutural falso:} Cada rede é desenhada como um ciclo horizontal fechado, com o trajeto de \textit{Ida} (sentido à Cidade~B) na faixa superior, da esquerda para a direita, e o trajeto de \textit{Volta} na faixa inferior, da direita para a esquerda. Para trechos de via percorridos nos dois sentidos dentro de uma mesma linha, adota-se a \textbf{mesma variável base} acompanhada da indicação de sentido — por exemplo, \texttt{P\_VU}~\mbox{(A$\rightarrow$B)} e \texttt{P\_VU}~\mbox{(B$\rightarrow$A)}. Dessa forma, cada lugar possui exatamente uma transição de entrada e uma transição de saída, preservando a estrutura de \textbf{Grafo de Eventos Temporizado (GET)}, diretamente compatível com a formulação posterior em Álgebra Tropical Linear.
+
+    \item \textbf{Temporização parametrizada (redes P-temporizadas):} Os tempos de permanência em estação (embarque, desembarque, carga, descarga, reversão ou transbordo) são associados simbolicamente aos lugares de estação como \texttt{T\_est\_XX}, enquanto os tempos de travessia de seção e comutação de chaves são associados aos lugares de via como \texttt{T\_tr\_YY}, sem fixar valores numéricos nesta fase. Caso ensaios experimentais futuros indiquem durações distintas por linha ou por sentido em um mesmo recurso compartilhado, os parâmetros base poderão ser especializados sem alterar a topologia das redes.
+
+    \item \textbf{Codificação visual e dicionário único:} Todas as três redes utilizam exatamente os mesmos identificadores para estações e seções físicas. Lugares exclusivos de uma linha recebem preenchimento neutro (cinza claro) e borda preta; lugares compartilhados entre duas ou mais linhas (\texttt{P\_VU}, \texttt{P\_PA3}, \texttt{P\_COR\_B} e \texttt{P\_TI10}) recebem destaque em vermelho claro com borda vermelha espessa, de modo que a repetição das variáveis entre diagramas revele imediatamente os pontos de disputa de recurso.
+\end{enumerate}
+
+A Tabela~\ref{tab:dicionario_variaveis} consolida o dicionário padrão de lugares adotado na modelagem das três linhas, relacionando cada variável à sua temporização simbólica e aos elementos físicos da plataforma \textit{Centrale Rail} levantados no Relatório Parcial~2.
+
+\begin{table}[H]
+    \centering
+    \caption{Dicionário único de variáveis padrão (lugares e temporizações parametrizadas) para a modelagem macro das três linhas.}
+    \label{tab:dicionario_variaveis}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}llllp{6.5cm}@{}}
+        \toprule
+        \textbf{Variável} & \textbf{Uso} & \textbf{Temporização} & \textbf{Categoria} & \textbf{Mapeamento na \textit{Centrale Rail}} \\
+        \midrule
+        \texttt{P\_TI07}  & Exclusivo & \texttt{T\_est\_TI07}  & Estação & Terminal de cargas da Cidade~A (\texttt{TI07}, abrangendo o ramal de acesso \texttt{c41}--\texttt{A10}--\texttt{c42} até \texttt{A9}). \\
+        \texttt{P\_TI09}  & Exclusivo & \texttt{T\_est\_TI09}  & Estação & Pátio ferroviário de cargas da Cidade~B (\texttt{TI09}). \\
+        \texttt{P\_TI06}  & Exclusivo & \texttt{T\_est\_TI06}  & Estação & Estação de passageiros da Cidade~A (\texttt{TI06}, abrangendo o acesso \texttt{c38} até \texttt{A9}). \\
+        \textbf{\textcolor{red!75!black}{\texttt{P\_TI10}}} & \textbf{\textcolor{red!75!black}{Compart.}} & \texttt{T\_est\_TI10} & Estação & Estação central de passageiros da Cidade~B (\texttt{TI10}), ponto obrigatório de transbordo S~$\leftrightarrow$~B~$\leftrightarrow$~A. \\
+        \texttt{P\_T25}   & Exclusivo & \texttt{T\_est\_T25}   & Estação & Estação regional de passageiros da Cidade~S (\texttt{T25}, abrangendo o ramal de acesso \texttt{c56} até \texttt{PA3}). \\
+        \midrule
+        \textbf{\textcolor{red!75!black}{\texttt{P\_VU}}}    & \textbf{\textcolor{red!75!black}{Compart.}} & \texttt{T\_tr\_VU}    & Via     & Corredor de via única entre as Cidades~A e~B (\texttt{A9}--\texttt{A8}--\texttt{A7}--\texttt{A11}, sensores \texttt{c39}, \texttt{c32} e \texttt{c33}). \\
+        \textbf{\textcolor{red!75!black}{\texttt{P\_PA3}}}   & \textbf{\textcolor{red!75!black}{Compart.}} & \texttt{T\_tr\_PA3}   & Chaves  & Região do par de bifurcações acopladas solidariamente \texttt{PA3} (nó superior, ligação \texttt{c68} e nó inferior). \\
+        \texttt{P\_VIA\_C} & Exclusivo & \texttt{T\_tr\_VIA\_C} & Via     & Via paralela interna dedicada a cargas (\texttt{T27}--\texttt{T28}--\texttt{A13}, sensores \texttt{c48}, \texttt{c51}, \texttt{c55} e \texttt{c54}). \\
+        \textbf{\textcolor{red!75!black}{\texttt{P\_COR\_B}}} & \textbf{\textcolor{red!75!black}{Compart.}} & \texttt{T\_tr\_COR\_B} & Via     & Corredor de passageiros de acesso à Cidade~B (\texttt{T29}--\texttt{TJ3}, sensores \texttt{c59}, \texttt{c60} e \texttt{c61}). \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Modelagem das linhas via Redes de Petri}
+
+Nas subseções seguintes apresentam-se as três Redes de Petri independentes construídas com o vocabulário da Tabela~\ref{tab:dicionario_variaveis}. Em cada modelo, a marcação inicial posiciona uma composição (1~ficha) no terminal de origem exclusivo da respectiva linha (\texttt{P\_TI07}, \texttt{P\_TI06} e \texttt{P\_T25}), garantindo um estado inicial livre de conflito sobre a estação compartilhada \texttt{P\_TI10}. As transições ($t_{Ck}$, $t_{Ik}$ e $t_{Rk}$) representam os eventos discretos de liberação e entrada entre seções consecutivas.
+
+\subsection{Linha de Carga (\texorpdfstring{\texttt{TI07} $\leftrightarrow$ \texttt{TI09}}{TI07 <-> TI09})}
+
+A Rede de Petri da Linha de Carga, ilustrada na Figura~\ref{fig:rede_carga}, modela a circulação bidirecional entre o terminal de cargas da Cidade~A (\texttt{P\_TI07}, onde se encontra a ficha inicial) e o pátio ferroviário da Cidade~B (\texttt{P\_TI09}).
+
+\begin{figure}[H]
+    \centering
+    \input{tikz/rede_carga}
+    \caption{Rede de Petri P-temporizada macro da Linha de Carga (\texttt{TI07} $\leftrightarrow$ \texttt{TI09}), com 1~ficha inicial em \texttt{P\_TI07}.}
+    \label{fig:rede_carga}
+\end{figure}
+
+No trajeto de \textbf{Ida} (\texttt{TI07} $\rightarrow$ \texttt{TI09}, faixa superior), após cumprir o tempo de permanência \texttt{T\_est\_TI07}, o disparo de $t_{C1}$ conduz a composição ao corredor de via única \texttt{P\_VU}~\mbox{(A$\rightarrow$B)}. Ao concluir a travessia (\texttt{T\_tr\_VU}), a transição $t_{C2}$ transfere o trem para a região do par acoplado \texttt{P\_PA3}~\mbox{(A$\rightarrow$B)} — utilizando o nó superior de \texttt{PA3} para acessar a via paralela interna de cargas \texttt{P\_VIA\_C}~\mbox{(A$\rightarrow$B)} via $t_{C3}$ — até alcançar \texttt{P\_TI09} pelo disparo de $t_{C4}$.
+
+No trajeto de \textbf{Volta} (\texttt{TI09} $\rightarrow$ \texttt{TI07}, faixa inferior), cumprida a operação no pátio (\texttt{T\_est\_TI09}), a composição percorre a sequência espelhada por $t_{C5}$ a $t_{C8}$: \texttt{P\_VIA\_C}~\mbox{(B$\rightarrow$A)}, \texttt{P\_PA3}~\mbox{(B$\rightarrow$A)} e \texttt{P\_VU}~\mbox{(B$\rightarrow$A)}, retornando a \texttt{P\_TI07}. Embora os terminais e o corredor \texttt{P\_VIA\_C} sejam exclusivos deste serviço, o destaque em vermelho evidencia que tanto \texttt{P\_VU} quanto \texttt{P\_PA3} são recursos compartilhados nos dois sentidos de operação.
+
+\subsection{Linha Interurbana de Passageiros (\texorpdfstring{\texttt{TI06} $\leftrightarrow$ \texttt{TI10}}{TI06 <-> TI10})}
+
+A Figura~\ref{fig:rede_interurbana} apresenta a Rede de Petri da Linha Interurbana de Passageiros, responsável pela ligação direta entre a estação de passageiros da Cidade~A (\texttt{P\_TI06}, com 1~ficha inicial) e a estação central de passageiros da Cidade~B (\texttt{P\_TI10}).
+
+\begin{figure}[H]
+    \centering
+    \input{tikz/rede_interurbana}
+    \caption{Rede de Petri P-temporizada macro da Linha Interurbana de Passageiros (\texttt{TI06} $\leftrightarrow$ \texttt{TI10}), com 1~ficha inicial em \texttt{P\_TI06}.}
+    \label{fig:rede_interurbana}
+\end{figure}
+
+No sentido de \textbf{Ida} (\texttt{TI06} $\rightarrow$ \texttt{TI10}, transições $t_{I1}$ a $t_{I4}$), o trem deixa \texttt{P\_TI06} após \texttt{T\_est\_TI06}, ingressa na via única \texttt{P\_VU}~\mbox{(A$\rightarrow$B)}, atravessa integralmente a zona de chaves \texttt{P\_PA3}~\mbox{(A$\rightarrow$B)} (passando do nó superior ao nó inferior via ligação \texttt{c68}), percorre o corredor de passageiros \texttt{P\_COR\_B}~\mbox{(A$\rightarrow$B)} e estaciona na plataforma \texttt{P\_TI10}. No sentido de \textbf{Volta} (\texttt{TI10} $\rightarrow$ \texttt{TI06}, transições $t_{I5}$ a $t_{I8}$), após cumprir o tempo de parada e embarque \texttt{T\_est\_TI10}, o trem retorna pelo trajeto inverso (\texttt{P\_COR\_B}, \texttt{P\_PA3} e \texttt{P\_VU}) até \texttt{P\_TI06}.
+
+Observa-se visualmente que, à exceção da estação de origem \texttt{P\_TI06}, \textbf{todos os demais lugares do ciclo encontram-se destacados em vermelho}. A Linha Interurbana atua, portanto, como o eixo central de acoplamento da malha, compartilhando a metade superior do trajeto com a Linha de Carga e a metade inferior com a Linha Regional.
+
+\subsection{Linha Regional de Passageiros (\texorpdfstring{\texttt{TI10} $\leftrightarrow$ \texttt{T25}}{TI10 <-> T25})}
+
+A Rede de Petri da Linha Regional de Passageiros é apresentada na Figura~\ref{fig:rede_regional}, modelando o serviço curto entre a estação regional da Cidade~S (\texttt{P\_T25}, com 1~ficha inicial) e a estação central da Cidade~B (\texttt{P\_TI10}). Conforme a restrição topológica da região de \texttt{PA3} estabelecida no Relatório Parcial~2, não há ligação direta operável entre a Cidade~S e a Cidade~A, cabendo a \texttt{P\_TI10} o papel de estação de transbordo.
+
+\begin{figure}[H]
+    \centering
+    \input{tikz/rede_regional}
+    \caption{Rede de Petri P-temporizada macro da Linha Regional de Passageiros (\texttt{TI10} $\leftrightarrow$ \texttt{T25}), com 1~ficha inicial em \texttt{P\_T25}.}
+    \label{fig:rede_regional}
+\end{figure}
+
+No sentido de \textbf{Ida} (\texttt{T25} $\rightarrow$ \texttt{TI10}, transições $t_{R1}$ a $t_{R3}$), cumprido o tempo de estação \texttt{T\_est\_T25}, a composição acessa o nó inferior do par acoplado em \texttt{P\_PA3}~\mbox{(S$\rightarrow$B)}, percorre o corredor de passageiros \texttt{P\_COR\_B}~\mbox{(S$\rightarrow$B)} e chega à plataforma compartilhada \texttt{P\_TI10}. No sentido de \textbf{Volta} (\texttt{TI10} $\rightarrow$ \texttt{T25}, transições $t_{R4}$ a $t_{R6}$), após a parada de desembarque/transbordo (\texttt{T\_est\_TI10}), o trem retorna por \texttt{P\_COR\_B}~\mbox{(B$\rightarrow$S)} e \texttt{P\_PA3}~\mbox{(B$\rightarrow$S)} até \texttt{P\_T25}.
+
+A comparação direta entre as Figuras~\ref{fig:rede_interurbana} e~\ref{fig:rede_regional} evidencia que a subcadeia \texttt{P\_PA3}--\texttt{P\_COR\_B}--\texttt{P\_TI10} repete-se exatamente com os mesmos identificadores em ambos os sentidos das duas linhas de passageiros.
+
+\section{Identificação dos pontos críticos de compartilhamento}
+
+O uso do dicionário único nas três Redes de Petri separadas permite construir diretamente a matriz de incidência entre variáveis padrão e linhas operacionais, sintetizada na Tabela~\ref{tab:matriz_compartilhamento}. Toda variável presente em duas ou mais colunas configura um ponto crítico de compartilhamento que exigirá coordenação supervisória.
+
+\begin{table}[H]
+    \centering
+    \caption{Matriz de compartilhamento (Variável Padrão $\times$ Linhas Operacionais) obtida a partir das três Redes de Petri separadas.}
+    \label{tab:matriz_compartilhamento}
+    \small
+    \setlength{\tabcolsep}{4.5pt}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Variável} & \textbf{Carga} & \textbf{Interurbana} & \textbf{Regional} & \textbf{Compartilhamento} \\
+        & (\texttt{TI07} $\leftrightarrow$ \texttt{TI09}) & (\texttt{TI06} $\leftrightarrow$ \texttt{TI10}) & (\texttt{TI10} $\leftrightarrow$ \texttt{T25}) & \textbf{(Linhas / Total)} \\
+        \midrule
+        \textbf{\textcolor{red!75!black}{\texttt{P\_VU}}}    & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{Sim}} & Não & \textbf{\textcolor{red!75!black}{2 / 3 (Crítico)}} \\
+        \textbf{\textcolor{red!75!black}{\texttt{P\_PA3}}}   & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{3 / 3 (Crítico)}} \\
+        \textbf{\textcolor{red!75!black}{\texttt{P\_COR\_B}}} & Não & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{2 / 3 (Crítico)}} \\
+        \textbf{\textcolor{red!75!black}{\texttt{P\_TI10}}}  & Não & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{Sim}} & \textbf{\textcolor{red!75!black}{2 / 3 (Crítico)}} \\
+        \midrule
+        \texttt{P\_TI07}  & Sim & Não & Não & 1 / 3 (Exclusivo) \\
+        \texttt{P\_VIA\_C} & Sim & Não & Não & 1 / 3 (Exclusivo) \\
+        \texttt{P\_TI09}  & Sim & Não & Não & 1 / 3 (Exclusivo) \\
+        \texttt{P\_TI06}  & Não & Sim & Não & 1 / 3 (Exclusivo) \\
+        \texttt{P\_T25}   & Não & Não & Sim & 1 / 3 (Exclusivo) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A análise da matriz evidencia quatro gargalos estruturais bem delimitados:
+
+\begin{enumerate}
+    \item \textbf{\texttt{P\_VU} — Via única \texttt{A9}--\texttt{A8}--\texttt{A7}--\texttt{A11} (Carga e Interurbana):} Constitui o principal gargalo de longa distância entre as Cidades~A e~B. A ocupação simultânea de \texttt{P\_VU}~\mbox{(A$\rightarrow$B)} e \texttt{P\_VU}~\mbox{(B$\rightarrow$A)} por composições das duas linhas — ou mesmo no mesmo sentido sem distanciamento seguro — resulta em colisão frontal ou travamento mútuo (\textit{deadlock}).
+
+    \item \textbf{\texttt{P\_PA3} — Par de bifurcações acopladas \texttt{PA3} (todas as 3 linhas):} É o ponto de maior grau de acoplamento da malha (presente nas três redes). Como as duas agulhas do par \texttt{PA3} possuem acionamento mecânico solidário, o conflito não se limita à ocupação física simultânea de um mesmo trilho: mesmo quando a Linha de Carga cruza o nó superior enquanto a Linha Regional cruza o nó inferior, demandas contraditórias de estado da chave (\texttt{d} contra \texttt{b}) acarretam desvio indevido de rota ou descarrilamento.
+
+    \item \textbf{\texttt{P\_COR\_B} — Corredor \texttt{T29}--\texttt{TJ3} (Interurbana e Regional):} Único corredor de acesso de passageiros à Cidade~B. Composições das duas linhas disputam o trecho em sentidos iguais ou opostos, sendo que a entrada simultânea em \texttt{P\_COR\_B} a partir de \texttt{P\_PA3} e de \texttt{P\_TI10} provoca bloqueio imediato do ramal de passageiros.
+
+    \item \textbf{\texttt{P\_TI10} — Estação central da Cidade~B (Interurbana e Regional):} Além da restrição de exclusão mútua decorrente da plataforma única (impedindo a chegada simultânea dos dois trens de passageiros), \texttt{P\_TI10} acumula uma exigência funcional de coordenação temporal, pois viabiliza o transbordo de passageiros entre a Cidade~S e a Cidade~A.
+\end{enumerate}
+
+Ressalta-se que, em conformidade com o recorte metodológico desta entrega, \textbf{políticas de prioridade entre serviços} (por exemplo, precedência de passageiros sobre carga ou escalonamento de alternância), \textbf{lógicas de intertravamento global entre as redes} e \textbf{restrições de hardware de baixo nível} (como a proibição de energização simultânea de múltiplas seções \texttt{Tx}/\texttt{TIx} e atrasos de comutação de chaves) serão formalmente incorporados na próxima etapa.
+
+\section{Próximos passos}
+
+Com as três Redes de Petri macro definidas sobre um vocabulário único e os quatro pontos críticos formalmente mapeados (\texttt{P\_VU}, \texttt{P\_PA3}, \texttt{P\_COR\_B} e \texttt{P\_TI10}), a próxima etapa do projeto compreenderá:
+
+\begin{enumerate}
+    \item \textbf{Acoplamento das redes e exclusão mútua:} Introdução de lugares-monitores de capacidade unitária acoplando os sentidos de ida e volta das linhas concorrentes em cada recurso compartilhado, assegurando ausência estrutural de colisões e prevenindo \textit{deadlocks} no encadeamento \texttt{P\_PA3}--\texttt{P\_COR\_B}--\texttt{P\_TI10}.
+
+    \item \textbf{Definição de regras de prioridade e sincronização:} Estabelecimento formal da política de arbitragem de acesso aos recursos críticos e da janela de coordenação de transbordo na estação \texttt{TI10}, resolvendo os conflitos introduzidos pelo acoplamento para recuperar uma dinâmica determinística por ciclo.
+
+    \item \textbf{Tradução para Modelos Tropicais Lineares (Álgebra \textit{Max-Plus}):} Formulação das equações de estado no semianel \textit{max-plus} a partir do Grafo de Eventos Temporizado controlado, permitindo a análise algébrica de período de ciclo, cadência operacional e margens de atraso.
+
+    \item \textbf{Validação computacional e preparação para o CLP:} Simulação algorítmica da malha controlada em ambiente computacional (Scicoslab/MATLAB/Python) com parametrização de tempos compatível com a \textit{Centrale Rail}, preparando a posterior tradução sistemática para as linguagens industriais SFC (\textit{Grafcet}) e Texto Estruturado (ST) do CLP Schneider Electric.
+\end{enumerate}
+
+\end{document}

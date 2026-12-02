@@ -1,0 +1,175 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\geometry{a4paper, margin=2.5cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    % Instituição
+    {\Large UNIVERSIDADE FEDERAL DE MINAS GERAIS\par}
+    \vspace{0.2cm}
+    {\large ENGENHARIA DE CONTROLE E AUTOMAÇÃO\par}
+
+    \vspace{6cm}
+
+    % Título
+    {\Huge\bfseries Relatório Parcial 2\par}
+
+    \vspace{1cm}
+
+    % Informações
+    {\large
+    Aluno: Gabriel Santos Pereira
+
+    \vspace{0.5cm}
+
+    Professor Orientador: Carlos Andrey Maia
+
+    \vspace{0.5cm}
+
+    Professor Supervisor: Guilherme Espindola-Winck
+
+    \par}
+
+    \vfill
+
+    % Rodapé
+    {\large Belo Horizonte, Novembro de 2026\par}
+
+\end{titlepage}
+\pagenumbering{gobble} % sem números
+
+\tableofcontents
+
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\section{Atividades planejadas}
+
+Conforme o cronograma de desenvolvimento estabelecido na Proposta, o mês de novembro será dedicado ao início da Etapa 2 do projeto, com foco na síntese da lógica de controle e na definição formal das regras de segurança operacionais do sistema.
+
+\section{Elementos da maquete}
+
+A abstração da plataforma física \textit{Centrale Rail} (ilustrada na Figura \ref{fig:malha_completa}) para o modelo de controle exige a identificação e o mapeamento preciso de cada elemento da via, estabelecendo os sinais de entrada que recebem e os comportamentos ou leituras que fornecem como saída.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figuras_relatorio1/centrale_railway}
+    \caption{Malha ferroviária completa da plataforma \textit{Centrale Rail}.}
+    \label{fig:malha_completa}
+\end{figure}
+
+Os componentes operacionais distribuídos ao longo da topologia dividem-se entre sensores de detecção e atuadores de tração e roteamento:
+
+\begin{itemize}
+    \item \textbf{Sensores de posição (Identificadores Numéricos):} Representados na Figura \ref{fig:malha_completa} pelos números azuis (de 0 a 69). Na documentação lógica do controlador, são referenciados pelo prefixo ``c'' acompanhado do número correspondente (ex: \texttt{c64}, \texttt{c65}).
+    \begin{itemize}
+        \item \textit{Entrada:} Presença física e contato mecânico/elétrico do trem ao passar pelo ponto específico da via.
+        \item \textit{Saída:} Sinal lógico booleano enviado ao controlador para confirmar a localização exata da composição na malha.
+    \end{itemize}
+    
+    \item \textbf{Tx (Trechos Padrão):} Representados em verde na malha (ex: \texttt{T12}, \texttt{T28}), atuam como o controle padrão de seção da via (\textit{standard track section control}).
+    \begin{itemize}
+        \item \textit{Entrada:} Comando lógico de acionamento da alimentação elétrica (ligado ou desligado).
+        \item \textit{Saída:} Movimentação contínua do trem exclusivamente no sentido em que ele entrou na seção.
+    \end{itemize}
+    
+    \item \textbf{TIx (Trechos de Reversão):} Representados em marrom (ex: \texttt{TI00}, \texttt{TI09}), funcionam como seções de controle com capacidade de reversão (\textit{reversing track section control}), permitindo que o trem dê marcha à ré.
+    \begin{itemize}
+        \item \textit{Entrada:} Comandos direcionais de alimentação, definidos como \textit{Forward} (\texttt{TIx\_F}, sentido para a frente física do trem) ou \textit{Backward} (\texttt{TIx\_B}, sentido reverso), além do estado desligado.
+        \item \textit{Saída:} Energização da via na polaridade comandada.
+    \end{itemize}
+    
+    \item \textbf{Ax (Bifurcações Simples):} Representadas em vermelho (ex: \texttt{A0} a \texttt{A15}), são chaves de mudança de via individuais (\textit{switches}) que permitem ao trem seguir reto ou convergir/divergir de rota.
+    \begin{itemize}
+        \item \textit{Entrada:} Comando lógico de estado para posicionamento da agulha, denotado pelas posições direto (\texttt{d}) ou virar/desvio (\texttt{b}), como nos comandos \texttt{A5d} ou \texttt{A5b}.
+        \item \textit{Saída:} Comutação mecânica da bifurcação.
+    \end{itemize}
+
+    \item \textbf{PAx (Pares de Bifurcação):} Representados em vermelho aos pares na topologia (ex: \texttt{PA0} a \texttt{PA3}). Trata-se de pares de chaves de via acopladas onde o acionamento é solidário: se uma chave do par está na posição direta, a outra obrigatoriamente assume o mesmo estado.
+    \begin{itemize}
+        \item \textit{Entrada:} Comando lógico único de direcionamento enviado simultaneamente ao par acoplado.
+        \item \textit{Saída:} Transição mecânica sincronizada de ambas as bifurcações.
+    \end{itemize}
+
+    \item \textbf{TJx (Junções de Cruzamento):} Representadas em vermelho (ex: \texttt{TJ0} a \texttt{TJ3}), correspondem às chaves de cruzamento/interseção entre linhas adjacentes.
+    \begin{itemize}
+        \item \textit{Entrada:} Comandos de estado específicos para alinhamento da travessia (direto \texttt{d} ou desvio \texttt{b}, a exemplo de \texttt{TJ1d} ou \texttt{TJ1b}).
+        \item \textit{Saída:} Alinhamento mecânico dos trilhos da junção.
+    \end{itemize}
+\end{itemize}
+
+\section{Exemplo}
+
+Para ilustrar os desafios de coordenação que justificam a aplicação formal de técnicas de controle supervisório e sincronização na plataforma \textit{Centrale Rail}, considera-se um estudo de caso envolvendo a movimentação simultânea de duas composições — denominadas Trem Vermelho e Trem Roxo — em rotas concorrentes, conforme destacado na Figura \ref{fig:conflito_trens}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figuras_relatorio2/conflito_trens} % Ajuste para o caminho da sua imagem no Overleaf
+    \caption{Cenário de concorrência entre o Trem Vermelho (\texttt{TI09} $\rightarrow$ \texttt{T23}) e o Trem Roxo (\texttt{TI14} $\rightarrow$ \texttt{TI09}).}
+    \label{fig:conflito_trens}
+\end{figure}
+
+Cada composição possui um itinerário específico que exige uma sequência coordenada de comandos nos atuadores de tração e roteamento:
+
+\begin{itemize}
+    \item \textbf{Rota do Trem Vermelho (\texttt{TI09} $\rightarrow$ \texttt{T23}):} A composição parte da seção \texttt{TI09} (posicionada sobre o sensor \texttt{53}). Para iniciar o trajeto à esquerda, \texttt{TI09} deve ser energizada e a bifurcação \texttt{A12} comandada para a posição de desvio (\texttt{A12\_b}), conduzindo o trem pela diagonal. Em seguida, a junção de cruzamento \texttt{TJ2} deve também assumir o estado de desvio (\texttt{TJ2\_b}) para alinhar a composição à via horizontal intermediária (trecho entre os sensores \texttt{58} e \texttt{57}). Ao atingir o sensor \texttt{57} (\texttt{c57}), o par de bifurcações \texttt{PA2} (nó inferior) precisa ser comutado para desvio (\texttt{PA2\_b}), permitindo que o trem tome a curva interna, passe pelo sensor \texttt{49} e acesse a seção \texttt{T23}.
+
+    \item \textbf{Rota do Trem Roxo (\texttt{TI14} $\rightarrow$ \texttt{TI09}):} A composição parte da saída de \texttt{TI14} (sensor \texttt{44}) descendo pela linha externa. Ao alcançar o nó superior do par de bifurcações \texttt{PA2}, este deve estar obrigatoriamente na posição direta (\texttt{PA2\_d}) para manter o trem na faixa externa rumo ao sensor \texttt{52} e à seção \texttt{T30}. Após passar pelo sensor \texttt{62}, a bifurcação \texttt{A14} deve ser acionada em desvio (\texttt{A14\_b}) para direcionar o trem à subida transversal. Nesse ponto, a junção \texttt{TJ2} deve estar alinhada na posição direta da diagonal (\texttt{TJ2\_d}), permitindo a travessia reta até \texttt{A12} — que, posicionada em desvio (\texttt{A12\_b}), guia o trem pelo sensor \texttt{53} até seu destino em \texttt{TI09}.
+\end{itemize}
+
+A análise conjunta dessas duas trajetórias evidencia seções críticas (\textit{critical sections}) e restrições operacionais severas que, na ausência de uma lógica de intertravamento e sincronização temporal, conduzem o sistema a falhas catastróficas:
+
+\begin{enumerate}
+    \item \textbf{Conflito de acoplamento físico em \texttt{PA2}:} Embora os trens utilizem chaves fisicamente distintas do par \texttt{PA2} (o Trem Roxo atravessa a chave superior próxima ao sensor \texttt{44}, enquanto o Trem Vermelho utiliza a chave inferior após o sensor \texttt{57}), ambas possuem acionamento solidário. As rotas exigem estados opostos: o Trem Roxo demanda \texttt{PA2\_d} (direto) e o Trem Vermelho necessita de \texttt{PA2\_b} (desvio). Caso \texttt{PA2} seja comutado para atender ao Trem Vermelho enquanto o Trem Roxo cruza o nó superior, ocorrerá desvio indevido de rota ou descarrilamento.
+    
+    \item \textbf{Risco de colisão frontal e conflito de estado no corredor \texttt{TJ2}--\texttt{A12}:} O segmento diagonal compreendido entre \texttt{TJ2} e \texttt{A12} constitui um recurso compartilhado percorrido em sentidos opostos pelas duas composições. Além do risco iminente de colisão frontal caso acessem o trecho simultaneamente, há incompatibilidade direta no estado requerido para a junção \texttt{TJ2} (\texttt{TJ2\_b} para o Trem Vermelho contra \texttt{TJ2\_d} para o Trem Roxo).
+    
+    \item \textbf{Ordem de precedência estrita e risco de \textit{deadlock}:} Como o destino final do Trem Roxo (\texttt{TI09}) encontra-se inicialmente ocupado pelo Trem Vermelho, estabelece-se uma relação de precedência obrigatória. O Trem Vermelho deve partir de \texttt{TI09}, liberar \texttt{A12} e transpor completamente a junção \texttt{TJ2} (alcançando o sensor \texttt{57}) antes que o Trem Roxo inicie a subida diagonal a partir de \texttt{A14}. Caso o Trem Roxo avance prematuramente para \texttt{TJ2}, ambas as composições bloquearão mutuamente o avanço uma da outra, configurando um estado de travamento circular (\textit{deadlock}).
+    
+    \item \textbf{Restrições temporais e de acionamento de hardware:} Adicionalmente aos conflitos topológicos, o controlador deve respeitar as limitações físicas da bancada \textit{Centrale Rail}: é proibido o acionamento simultâneo de múltiplas seções de tração (\texttt{Tx} e \texttt{TIx}), e toda comutação mecânica de chaves (\texttt{A12}, \texttt{A14}, \texttt{TJ2} e \texttt{PA2}) impõe um atraso que precisa ser levado em consideração.
+\end{enumerate}
+
+\section{Problema a ser controlado}
+
+Para consolidar a aplicação prática dos formalismos de controle supervisório e sincronização temporal, definiu-se um cenário operacional denso sobre o recorte topológico da plataforma \textit{Centrale Rail}, ilustrado na Figura \ref{fig:recorte_estudo}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras_relatorio2/recorte_estudo} % Ajuste o caminho conforme seu projeto no Overleaf
+    \caption{Recorte topológico selecionado para o estudo de caso, destacando as estações (em amarelo) e os trechos críticos compartilhados (em vermelho).}
+    \label{fig:recorte_estudo}
+\end{figure}
+
+O problema proposto abstrai uma rede ferroviária regional que interliga três localidades distintas: a \textbf{Cidade A} (composta pelos terminais \texttt{TI06} e \texttt{TI07}), a \textbf{Cidade B} (formada pelas estações \texttt{TI09} e \texttt{TI10}) e a \textbf{Cidade S} (representada pela estação de passagem \texttt{T25}). A malha opera com tráfego misto de cargas e passageiros, distribuído em três linhas bidirecionais principais:
+
+\begin{itemize}
+    \item \textbf{Linha de Carga (\texttt{TI07} $\leftrightarrow$ \texttt{TI09}):} Conecta o terminal de cargas da Cidade A (\texttt{TI07}) ao pátio ferroviário da Cidade B (\texttt{TI09}), utilizando a via paralela interna (\texttt{T28} e \texttt{T27}).
+    \item \textbf{Linha Interurbana de Passageiros (\texttt{TI06} $\leftrightarrow$ \texttt{TI10}):} Liga a estação de passageiros da Cidade A (\texttt{TI06}) à estação central de passageiros da Cidade B (\texttt{TI10}), trafegando pelo ramal inferior (\texttt{T29}, \texttt{TJ3}).
+    \item \textbf{Linha Regional de Passageiros (\texttt{TI10} $\leftrightarrow$ \texttt{T25}):} Realiza o transporte exclusivo de passageiros entre a Cidade B (\texttt{TI10}) e a Cidade S (\texttt{T25}). Devido à disposição topológica das chaves na região do par \texttt{PA3}, não há ligação direta operável entre a Cidade S e a Cidade A neste plano de vias; assim, qualquer fluxo oriundo de \texttt{T25} com destino à Cidade A deve obrigatoriamente realizar baldeação ou transbordo na Cidade B (\texttt{TI10}).
+\end{itemize}
+
+Conforme evidenciado pelas marcações em vermelho na Figura \ref{fig:recorte_estudo}, a operação simultânea dessas três linhas impõe severas restrições de exclusão mútua e precedência:
+
+\begin{enumerate}
+    \item \textbf{Gargalo de via única entre as Cidades A e B:} Tanto a Linha de Carga (\texttt{TI07} $\leftrightarrow$ \texttt{TI09}) quanto a Linha de Passageiros (\texttt{TI06} $\leftrightarrow$ \texttt{TI10}) convergem na bifurcação \texttt{A9} e compartilham integralmente o corredor de via única formado pelas junções \texttt{A9}, \texttt{A8}, \texttt{A7}, \texttt{A11} até o nó superior de \texttt{PA3}. O acesso descoordenado a esse setor por composições em sentidos opostos resulta em colisão frontal ou travamento mútuo (\textit{deadlock}).
+    \item \textbf{Concorrência no corredor de passageiros da Cidade B:} O trecho compreendido entre a saída de \texttt{TI10} (sensor \texttt{59}), a junção \texttt{TJ3}, a seção \texttt{T29} e o nó inferior de \texttt{PA3} é compartilhado entre os trens de passageiros que seguem para a Cidade A e aqueles que operam o trecho curto até a Cidade S (\texttt{T25}).
+    \item \textbf{Acoplamento mecânico em \texttt{PA3}:} O par de bifurcações \texttt{PA3} atua como ponto de interseção crítico de todas as três rotas, exigindo que o controlador sincronize o chaveamento solidário das agulhas sem desviar indevidamente uma composição que esteja cruzando a outra extremidade do par.
+\end{enumerate}
+
+\section{Próximos passos}
+
+Com a delimitação formal do problema de controle, o mapeamento de entradas e saídas dos elementos de via e a identificação das seções críticas, a próxima etapa do trabalho consistirá na elaboração e no desenho da Rede de Petri que modela o comportamento dinâmico e as restrições de segurança deste cenário. Esse modelo gráfico e matemático estruturado será o foco central do próximo relatório parcial, servindo de base direta para a posterior síntese do controlador e tradução para o CLP.
+
+\end{document}

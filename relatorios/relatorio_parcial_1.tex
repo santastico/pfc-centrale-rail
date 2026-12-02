@@ -1,0 +1,116 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\geometry{a4paper, margin=2.5cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    % Instituição
+    {\Large UNIVERSIDADE FEDERAL DE MINAS GERAIS\par}
+    \vspace{0.2cm}
+    {\large ENGENHARIA DE CONTROLE E AUTOMAÇÃO\par}
+
+    \vspace{6cm}
+
+    % Título
+    {\Huge\bfseries Relatório Parcial 1\par}
+
+    \vspace{1cm}
+
+    % Informações
+    {\large
+    Aluno: Gabriel Santos Pereira
+
+    \vspace{0.5cm}
+
+    Professor Orientador: Carlos Andrey Maia
+
+    \vspace{0.5cm}
+
+    Professor Supervisor: Guilherme Espindola-Winck
+
+    \par}
+
+    \vfill
+
+    % Rodapé
+    {\large Belo Horizonte, Setembro de 2026\par}
+
+\end{titlepage}
+\pagenumbering{gobble} % sem números
+
+\tableofcontents
+
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\section{Atividades planejadas}
+Em conformidade com o cronograma \cite{Pereira2026_PFC}, o mês de setembro foi dedicado à revisão bibliográfica, com o objetivo de identificar a lacuna a qual nosso Projeto pode contribuir. Além disso, iniciou-se o estudo da maquete didática \textit{Centrale Rail}, delimitando-se os cenários físicos de estudo para dar início à formalização dos modelos preliminares da malha.
+
+\section{Revisão bibliográfica}
+
+O estudo de Sistemas a Eventos Discretos (SEDs) tem motivado o desenvolvimento de plantas didáticas para aproximar a teoria da prática de engenharia. Nesse contexto, \cite{Araujo2024} propuseram uma bancada experimental em escala reduzida voltada ao ensino da Teoria de Controle Supervisório (TCS) baseada em autômatos de estados finitos, implementando a arquitetura de controle em microcontroladores programados em C++.
+
+A integração formal entre a teoria de SEDs e a Informática Industrial já foi demonstrada, por exemplo, \cite{Parise2025} estruturou a tradução de Redes de Petri Interpretadas para Controle (CIPN) em linguagem Ladder. \cite{Rodrigues2019} implementou supervisores da TCS em Sequential Flow Chart (SFC) para o controle de uma planta didática na UFMG. Embora comprovem a viabilidade da implementação em Controladores Lógico Programáveis (CLPs), esses trabalhos ainda não abordam a Álgebra Tropical.
+
+Nesse sentido, quando o comportamento temporal e os fenômenos de sincronização e atraso tornam-se preponderantes, a Álgebra Tropical pode ser uma ferramenta inovadora. \cite{Heidergott2006_MaxPlus} demonstra a eficácia dos Modelos Tropicais Lineares na modelagem de malhas ferroviárias complexas, tomando como estudo de caso a rede ferroviária holandesa para a determinação de frequências de operação, cálculo de capacidades e síntese de grades horárias. A representação linear em dióides permite sintetizar atrasos e restrições de precedência matricialmente de forma compacta, superando o crescimento combinatorial de estados característico de autômatos e redes puramente lógicas.
+
+No cenário nacional, a aplicação da álgebra max-plus a sistemas físicos didáticos foi investigada por \cite{Nunes2017} na modelagem e controle por realimentação de estados de um Sistema Flexível de Manufatura (SFM) na UFMG. Utilizando Grafos de Eventos Temporizados (GET), os autores conseguiram representar a sincronização temporal das estações de montagem e analisar a dinâmica do sistema em regime permanente. Não obstante, o controle e as análises temporais desenvolvidos permaneceram restritos ao ambiente de simulação (\textit{Scicoslab}), sem a transposição das leis de controle para um controlador industrial.
+
+A análise conjunta da literatura evidencia uma lacuna, enquanto as metodologias de transposição para CLPs industriais já se encontram consolidadas para formalismos como autômatos e Redes de Petri (\cite{Rodrigues2019}; \cite{Parise2025}), a Álgebra Tropical permanece majoritariamente restrita a simulações computacionais \textit{offline} (\cite{Heidergott2006_MaxPlus}; \cite{Nunes2017}). Não há na literatura nacional um percurso documentado que estruture a concepção do Modelo Tropical Linear, síntese dos controladores e a tradução para as linguagens da norma IEC 61131-3 e sua subsequente emulação em uma bancada.
+
+É exatamente para preencher essa lacuna que se insere este PFC. O trabalho propõe um fluxo didático, partindo da modelagem dos fluxos de tráfego e recursos compartilhados — como cruzamentos e acessos a trechos de via única — por meio de SED's Tropicais Lineares, passando pela tradução algorítmica dessas restrições para linguagens industriais padronizadas.
+
+Dessa forma, os controladores sintetizados serão embarcados em um CLP \textit{Schneider Electric} para comutação e intertravamento dos elementos de via na maquete física didática \textit{Centrale Rail}. O material resultante deste trabalho visa servir de subsídio prático e documentado para a disciplina de SED's da UFMG, consolidando o vínculo entre teoria e prática.
+
+\section{Modelagem preliminar}
+
+Para fins deste relatório parcial, a análise da plataforma física \textit{Centrale Rail} foi concentrada em um recorte representativo (conforme ilustrado na Figura \ref{fig:recorte_estudo}), abstendo-se propositalmente de esgotar o detalhamento de todos os componentes da malha completa (apresentada na Figura \ref{fig:malha_completa}). Como a documentação técnica original da maquete encontra-se em inglês, as especificações dos elementos de via, tempos de resposta e diretrizes operacionais serão traduzidas e detalhadas no documento final de PFC, cumprindo o objetivo de estruturar um material de consulta didático para os alunos da UFMG.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figuras_relatorio1/centrale_railway}
+    \caption{Malha ferroviária completa da plataforma \textit{Centrale Rail}.}
+    \label{fig:malha_completa}
+\end{figure}
+
+O trecho delimitado para este estudo de caso abrange as ligações dos blocos:
+\begin{itemize}
+    \item TI06 $\rightarrow$ TI10
+    \item TI09 $\rightarrow$ TI07
+\end{itemize}
+
+Esses dois caminhos compartilham um trecho crítico, destacado em vermelho na Figura \ref{fig:recorte_estudo}, que inclui as junções de via A9, A8, A7, A11 e o contorno em PA3. A configuração desta sub-malha apresenta vias paralelas e um trecho de via única, configurando um recurso compartilhado entre as composições.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figuras_relatorio1/recorte_estudo_railway}
+    \caption{Recorte selecionado para o estudo de caso, com o trecho crítico compartilhado em destaque.}
+    \label{fig:recorte_estudo}
+\end{figure}
+
+A escolha desse recorte fundamenta-se na capacidade de introduzir e simular o tráfego de 1 até 4 trens operando simultaneamente na mesma malha. Esse arranjo impõe, de forma natural, situações de concorrência por recursos (o trecho em vermelho) e a necessidade de definir regras de precedência para as rotas. 
+
+Na ausência de uma camada de coordenação adequada, o compartilhamento da via única e de suas junções de entrada acarreta riscos iminentes de colisão frontal ou lateral, bem como travamentos operacionais mútuos (\textit{deadlocks}), em que as composições bloqueiam reciprocamente suas trajetórias sem possibilidade de avanço autônomo. 
+
+\section{Próximas atividades}
+
+Para o mês de outubro, foco na conclusão da Etapa 1 do projeto, referente à modelagem da planta e abstração teórica. Conforme o cronograma estabelecido, este período será dedicado à finalização da modelagem matemática e à realização da simulação da malha ferroviária. 
+
+Na prática, isso envolverá o detalhamento do recorte escolhido e a formulação matemática utilizando os Modelos Tropicais Lineares. A validação dessa etapa consistirá na simulação computacional das redes desenvolvidas, garantindo a solidez dos modelos antes do avanço para a síntese da lógica de controle.
+\newpage
+\bibliographystyle{plain}
+\bibliography{bibliografia.bib} 
+
+\end{document}

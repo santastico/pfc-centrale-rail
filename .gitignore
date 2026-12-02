@@ -1,0 +1,100 @@
+# ==============================================================================
+# LaTeX (compilação local e artefatos temporários)
+# ==============================================================================
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.bcf
+*.run.xml
+*.idx
+*.ilg
+*.ind
+*.glo
+*.gls
+*.glg
+*.acn
+*.acr
+*.alg
+*.ist
+*.dvi
+*.ps
+*.xdv
+*.pdfsync
+*.auxlock
+*.dpth
+*.md5
+*.figlist
+*.makefile
+_minted-*
+
+# Nota: *.pdf não é ignorado globalmente para preservar os arquivos de referência
+# em docs/. Caso deseje ignorar PDFs compilados localmente em relatorios/,
+# descomente a linha abaixo:
+# relatorios/*.pdf
+
+# ==============================================================================
+# Python
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+.env
+
+# ==============================================================================
+# MATLAB / Scicoslab / Scilab
+# ==============================================================================
+*.asv
+*.m~
+*.autosave
+*.slx.autosave
+*.mdl.autosave
+*.slxc
+*.mex*
+slprj/
+codegen/
+*.sce~
+*.sci~
+*.cos~
+*.cosf~
+*.bak
+*.tmp
+
+# Caso deseje ignorar arquivos binários de workspace grandes, descomente abaixo:
+# *.mat
+# *.sod
+
+# ==============================================================================
+# Sistema Operacional e Editores
+# ==============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~

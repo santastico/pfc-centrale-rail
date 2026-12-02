@@ -1,0 +1,221 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\geometry{a4paper, margin=2.5cm}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+
+    % Instituição
+    {\Large UNIVERSIDADE FEDERAL DE MINAS GERAIS\par}
+    \vspace{0.2cm}
+    {\large ENGENHARIA DE CONTROLE E AUTOMAÇÃO\par}
+
+    \vspace{6cm}
+
+    % Título
+    {\Huge\bfseries Proposta de Projeto Final de Curso\par}
+
+    \vspace{1cm}
+
+    % Informações
+    {\large
+    Aluno: Gabriel Santos Pereira
+
+    \vspace{0.5cm}
+
+    Professor Orientador: Carlos Andrey Maia
+
+    \vspace{0.5cm}
+
+    Professor Supervisor: Guilherme Espindola-Winck
+
+    \par}
+
+    \vfill
+
+    % Rodapé
+    {\large Belo Horizonte, Agosto de 2026\par}
+
+\end{titlepage}
+\pagenumbering{gobble} % sem números
+
+\tableofcontents
+
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\section{Proposta}
+O ensino e o desenvolvimento de soluções de controle em Sistemas a Eventos Discretos (SEDs) frequentemente esbarram em uma lacuna entre a modelagem matemática abstrata e a implementação industrial física. Enquanto a fundamentação teórica garante a síntese de controladores seguros e otimizados, a automação real exige o embarque dessas lógicas em hardwares robustos. O problema central deste projeto é estabelecer e documentar o fluxo completo de integração entre essas duas pontas, utilizando como estudo de caso a Centrale Rail, uma plataforma física de transporte ferroviário em escala pertencente ao laboratório CRIStAL, da École Centrale de Lille (França).
+Em redes ferroviárias, cruzamentos, desvios e trechos de via única atuam como recursos compartilhados críticos. O acesso simultâneo a esses recursos por múltiplos trens pode gerar conflitos operacionais. A resolução desse problema exige a síntese de um controle que restrinja o comportamento do sistema apenas aos estados seguros, alocando os recursos de forma inteligente. Este projeto abordará desde a modelagem desses fluxos e restrições através de Modelos Tropicais Lineares (Álgebra Max-Plus) até a implementação em um Controlador Lógico Programável (CLP), buscando validação e emulação da teoria diretamente na maquete didática da instituição parceira.
+\begin{itemize}
+    \item Sistemas a Eventos Discretos: Fornecendo a base teórica de SEDs para a modelagem matemática do fluxo da planta.
+    \item Informática Industrial: Base para a estruturação lógica e a programação do CLP, convertendo as restrições teóricas em códigos operacionais.
+    \item Laboratório de Informática Industrial: Suporte prático para o manuseio das ferramentas de software do controlador e compreensão das linguagens.
+    \item Geometria Analítica e Álgebra Linear: Essencial para as manipulações e cálculos matriciais que regem as equações de estado dos modelos tropicais lineares.
+    \item Sistemas Distribuídos de Automação: Fornecendo os conceitos de Indústria 4.0, protocolos de rede industrial, supervisórios (SCADA) e simulação aplicados à automação moderna e inteligente.
+\end{itemize}
+
+\section{Apresentação da Instituição Parceira do Projeto}
+
+O projeto será realizado em colaboração internacional com a École Centrale de Lille, uma das mais prestigiadas \textit{Grandes Écoles} de engenharia da França. O apoio técnico e estrutural virá especificamente através do CRIStAL (\textit{Centre de Recherche en Informatique, Signal et Automatique de Lille}), um laboratório de pesquisa de excelência europeia gerido em conjunto pelo CNRS (\textit{Centre National de la Recherche Scientifique}), pela Universidade de Lille e pela Centrale Lille. O laboratório possui forte atuação nas áreas de automática, sistemas a eventos discretos e otimização para a Indústria 4.0, abrigando a plataforma de testes Centrale Rail, que servirá como objeto físico de estudo para este trabalho, conforme ilustrado nas Figuras \ref{fig:centrale_railway_1} e \ref{fig:centrale_railway_2}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras_proposta/centrale_railway_1.jpg}
+        \label{fig:centrale_railway_1}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras_proposta/centrale_railway_2.jpg}
+        \label{fig:centrale_railway_2}
+    \end{minipage}
+\end{figure}
+
+\subsection{Local de Desenvolvimento e Logística de Execução}
+
+Dada a natureza internacional da parceria, o projeto será desenvolvido em um modelo de cooperação remota, dividindo as fases de abstração teórica e validação física entre o Brasil e a França, conforme a seguinte logística:
+
+\begin{itemize}
+    \item \textbf{Desenvolvimento Teórico e Modelagem (Brasil - UFMG):} Toda a etapa de revisão bibliográfica, modelagem matemática via Álgebra Max-Plus, simulação de software e elaboração do código final para o CLP será desenvolvida na UFMG. As atividades ocorrerão nas dependências do Laboratório de Otimização e Projeto Assistido por Computador (LOPAC), vinculado ao Departamento de Engenharia Elétrica (DEE) da UFMG, ambiente de pesquisa do qual o discente e o orientador principal, Prof. Carlos Andrey Maia, já fazem parte.
+    
+    \item \textbf{Validação Física e Emulação (França - Centrale Lille):} A validação em hardware será conduzida de forma remota nas dependências do laboratório CRIStAL, em Lille. O supervisor externo do projeto, Prof. Guilherme Espindola-Winck, será o responsável por receber o código sintetizado no Brasil e realizar o embarque do mesmo no controlador lógico programável (CLP Schneider) que comanda a planta física. O professor também auxiliará na preparação da maquete e na gravação/transmissão dos resultados operacionais, garantindo que o controlador implementado no Brasil seja plenamente validado na planta real europeia.
+\end{itemize}
+
+\section{Qualificações do Orientador e Supervisor}
+
+\noindent
+\begin{minipage}[t]{0.25\textwidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figuras_proposta/andrey.jpg}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.70\textwidth}
+    \vspace{0pt}
+    \textbf{Orientador: Prof. Carlos Andrey Maia} \\
+    Carlos-Andrey Maia é Bacharel e Mestre em Engenharia Elétrica pela Universidade Federal de Minas Gerais (UFMG) em 1994 e 1996 respectivamente; Doutor em Engenharia Elétrica pela Universidade Estadual de Campinas e em "Informatique et Automatique" pela Universidade de Angers, França, em 2003. Atuou como pesquisador convidado na França em diversas oportunidades. Coordenou e participou de redes de projetos de pesquisa e intercâmbio em conjunto com a França. Revisou dezenas de artigos para periódicos científicos internacionais. Foi relator de projetos de tese de doutorado no Brasil e no exterior. Atuou em bancas de doutorado no Brasil e no exterior. Orientou diversas teses de doutorado e trabalhos de mestrado. Atualmente é Professor Titular do Departamento de Engenharia Elétrica da Universidade Federal de Minas Gerais, onde trabalha com o desenvolvimento de técnicas algébricas e computacionais para Modelagem, Simulação, Controle e Análise de Desempenho de Sistemas a Eventos Discretos, incluindo aplicações em dinâmica de redes complexas e técnicas computacionais para a Automação de Sistemas.
+\end{minipage}
+
+\vspace{2em}
+
+\noindent
+\begin{minipage}[t]{0.25\textwidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figuras_proposta/guilherme.jpg}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.70\textwidth}
+    \vspace{0pt}
+    \textbf{Supervisor: Prof. Guilherme Espindola-Winck} \\
+    Guilherme Espindola-Winck recebeu seu diploma em Engenharia de Controle e Automação pela Universidade Federal de Santa Catarina, Brasil, e seu mestrado em Processamento de Sinais e Sistemas Dinâmicos pela Polytech Angers, a escola de engenharia da Universidade de Angers, França. Obteve seu Ph.D. em Controle Automático pela Universidade de Angers, França. Atualmente é Professor Associado na École Centrale de Lille e pesquisador no UMR CNRS CRIStAL na Universidade de Lille, França. Seus principais interesses de pesquisa incluem semianéis idempotentes e suas aplicações em Sistemas a Eventos Discretos (CT SED), com foco particular em estimativa estocástica e baseada em conjuntos (\textit{set-membership}).
+\end{minipage}
+
+\section{Objetivos}
+O objetivo geral deste PFC é projetar, implementar e documentar, de forma didática, o fluxo de integração entre a teoria de SED's e a Informática Industrial. O projeto visa demonstrar a importância da modelagem formal na elaboração de um controle robusto e inteligente, partindo da abstração matemática da alocação de recursos em uma malha ferroviária até o seu embarque físico e validação em um CLP industrial.
+\begin{itemize}
+    \item Modelar a dinâmica dos trens e as restrições de segurança dos recursos compartilhados (cruzamentos e vias únicas) da plataforma física Centrale Rail utilizando Álgebra Tropical.
+    \item Construir a lógica de controle e de alocação de recursos do sistema de forma formal, utilizando Modelos Tropicais Lineares.
+    \item Traduzir as lógicas de controle sintetizadas matematicamente e implementá-las em um Controlador Lógico Programável (CLP) Schneider, empregando linguagens de programação de padrão industrial, como Sequential Function Chart (SFC) e Texto Estruturado (ST).
+    \item Validar o funcionamento e a robustez do controlador por meio da emulação física na maquete didática do laboratório CRIStAL, assegurando a eficácia na prevenção de colisões e travamentos (deadlocks) operacionais.
+    \item Produzir um documento de referência prático e detalhado que conecte os conceitos teóricos de automação inteligente às suas respectivas implementações práticas em hardware, preenchendo a lacuna didática existente no ensino dessas disciplinas.
+
+\end{itemize}
+
+\section{Etapas e Cronograma}
+
+As atividades deste projeto foram divididas em cinco etapas principais, distribuídas de maneira sequencial ao longo de 10 meses (setembro a junho), compreendendo o período das disciplinas de Projeto Final de Curso I e II.
+
+\subsection{Etapas de Desenvolvimento}
+
+\begin{itemize}
+    \item \textbf{Etapa 1 - Modelagem da Planta e Abstração Teórica:} Mapeamento da topologia da malha ferroviária e modelagem via Redes de Petri e Modelos Tropicais Lineares. \\
+    \textit{Validação:} Simulação computacional estrutural das redes desenvolvidas.
+    
+    \item \textbf{Etapa 2 - Síntese da Lógica de Controle:} Construção matemática das regras de roteamento e alocação segura de recursos. \\
+    \textit{Validação:} Simulação algorítmica comprovando a ausência teórica de colisões e travamentos (\textit{deadlocks}).
+    
+    \item \textbf{Etapa 3 - Implementação no Ambiente Industrial (CLP):} Tradução da teoria matemática para as linguagens industriais (SFC e ST) voltadas ao controlador Schneider. \\
+    \textit{Validação:} Simulação \textit{offline} do código no ambiente virtual de programação do CLP.
+    
+    \item \textbf{Etapa 4 - Emulação e Testes Práticos:} Embarque do código e emulação do sistema na maquete didática Centrale Rail. \\
+    \textit{Validação:} Teste operacional prático com registro do funcionamento fluido e seguro da malha.
+    
+    \item \textbf{Etapa 5 - Elaboração do Relatório Final:} Escrita do material didático, compilação dos resultados e formatação do texto final. \\
+    \textit{Validação:} Revisão sistemática e aprovação pelos professores orientadores.
+\end{itemize}
+
+\subsection{Cronograma de Execução}
+
+O desenvolvimento das etapas está planejado conforme o cronograma mensal de alto nível descrito abaixo:
+
+\begin{itemize}
+    \item \textbf{Setembro:} Revisão bibliográfica e início da modelagem da planta física.
+    \item \textbf{Outubro:} Conclusão da modelagem matemática e simulação teórica (Conclusão da Etapa 1).
+    \item \textbf{Novembro:} Síntese da lógica de controle e definição das regras de segurança.
+    \item \textbf{Dezembro:} Validação algorítmica do controle e fechamento das entregas do PFC I (Conclusão da Etapa 2).
+    \item \textbf{Janeiro:} Tradução das lógicas de controle para as linguagens de CLP (SFC e ST).
+    \item \textbf{Fevereiro:} Simulação \textit{offline} do código e ajustes de programação (Conclusão da Etapa 3).
+    \item \textbf{Março:} Integração inicial do código com a maquete física e início da fase de testes.
+    \item \textbf{Abril:} Emulação em tempo real, ajustes operacionais e gravação dos resultados (Conclusão da Etapa 4).
+    \item \textbf{Maio:} Redação do documento final, estruturação do passo a passo e discussões.
+    \item \textbf{Junho:} Revisão final, entrega do relatório do PFC II e defesa (Conclusão da Etapa 5).
+\end{itemize}
+
+\section{Recursos Necessários}
+
+Para a viabilização e execução das atividades propostas neste projeto durante os 10 meses previstos, serão necessários os seguintes recursos:
+    
+    \begin{itemize}
+        \item Computador pessoal do discente para a realização da modelagem teórica, simulações algorítmicas, programação e redação do documento.
+        \item Controlador Lógico Programável (CLP) da fabricante Schneider Electric, alocado no laboratório parceiro, para o embarque do código.
+        \item Maquete física didática (plataforma Centrale Rail) e seus componentes eletromecânicos, disponibilizada nas dependências do laboratório CRIStAL (França).
+        \item \textbf{Scicoslab} (ou alternativas paramétricas como Scilab/MATLAB/Python) para a estruturação das equações, análise de matrizes e simulação iterativa dos Modelos Tropicais Lineares.
+        \item Ambiente de desenvolvimento e programação industrial da Schneider (como \textit{EcoStruxure Control Expert} ou \textit{Unity Pro}) para a escrita do código nas linguagens SFC e ST, e simulação virtual da lógica.
+        \item Ferramenta de edição LaTeX (Overleaf) para a compilação do relatório final e do material didático.
+    \end{itemize}
+
+\newpage
+
+\section*{Aprovação e Assinaturas}
+
+\vspace{1cm}
+
+\noindent
+Este plano de trabalho foi elaborado, revisado e aprovado pelas partes envolvidas para o desenvolvimento do Projeto Final de Curso.
+
+\vspace{3cm}
+
+\begin{center}
+    \rule{10cm}{0.5pt} \\
+    \textbf{Gabriel Santos Pereira} \\
+    Discente 
+\end{center}
+
+\vspace{2.5cm}
+
+\begin{center}
+    \rule{10cm}{0.5pt} \\
+    \textbf{Prof. Carlos Andrey Maia} \\
+    Orientador 
+\end{center}
+
+\vspace{2.5cm}
+
+\begin{center}
+    \rule{10cm}{0.5pt} \\
+    \textbf{Prof. Guilherme Espindola-Winck} \\
+    Supervisor
+\end{center}
+\end{document}
